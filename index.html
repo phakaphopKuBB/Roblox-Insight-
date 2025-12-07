@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Insight Ultra - By Phakaphop</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: { 50: '#f0f9ff', 100: '#e0f2fe', 500: '#0ea5e9', 600: '#0284c7', 900: '#0c4a6e' },
+                        slate: { 850: '#1e293b', 900: '#0f172a' }
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
+                        'glow': '0 0 20px rgba(14, 165, 233, 0.5)',
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-up': 'slideUp 0.4s ease-out forwards',
+                        'scan': 'scan 2s linear infinite',
+                    },
+                    keyframes: {
+                        slideUp: {
+                            '0%': { transform: 'translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        scan: {
+                            '0%': { backgroundPosition: '0% 0%' },
+                            '100%': { backgroundPosition: '100% 100%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, rgba(226, 232, 240, 0.5) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(226, 232, 240, 0.5) 1px, transparent 1px);
+            background-size: 24px 24px;
+            /* Prevent Selection */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .tab-btn.active {
+            background-color: #0f172a; /* Darker active state */
+            color: white;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+        }
+        /* Scanner Effect */
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: #0ea5e9;
+            box-shadow: 0 0 10px #0ea5e9;
+            animation: scanMove 1.5s ease-in-out infinite;
+        }
+        @keyframes scanMove {
+            0% { transform: translateY(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(200px); opacity: 0; }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Allow selection in input boxes only */
+        input {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col items-center">
+
+    <!-- Header / Navbar -->
+    <header class="w-full bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="bg-slate-900 text-white p-2 rounded-lg shadow-sm">
+                    <i data-lucide="scan-eye" class="w-5 h-5"></i>
+                </div>
+                <h1 class="font-display font-bold text-xl tracking-tight text-slate-900">Roblox Insight <span class="text-primary-600">Ultra</span></h1>
+            </div>
+            
+            <!-- Quick Search Bar (In Header) -->
+            <div class="hidden md:flex flex-1 max-w-md mx-8">
+                <div class="relative w-full group">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 group-focus-within:text-primary-600 transition-colors">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </div>
+                    <input type="text" id="headerSearch" class="block w-full pl-10 pr-3 py-2 border border-slate-200 rounded-xl leading-5 bg-slate-50 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all sm:text-sm" placeholder="Search Username or ID...">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div id="cacheIndicator" class="hidden text-[10px] font-bold text-green-600 bg-green-50 px-2 py-1 rounded border border-green-100 flex items-center gap-1">
+                    <i data-lucide="zap" class="w-3 h-3"></i> FAST LOAD
+                </div>
+                <div class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                    By Phakaphop
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Search -->
+    <div class="md:hidden w-full px-4 py-3 bg-white border-b border-slate-200">
+        <div class="relative">
+            <input type="text" id="mobileSearch" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all font-medium" placeholder="Search Roblox User...">
+            <i data-lucide="search" class="absolute left-3 top-3.5 w-5 h-5 text-slate-400"></i>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <main class="w-full max-w-6xl mx-auto px-4 py-8 flex-grow">
+        
+        <!-- Welcome / Empty State -->
+        <div id="welcomeState" class="text-center py-20 animate-slide-up">
+            <div class="relative inline-flex items-center justify-center w-24 h-24 bg-white rounded-3xl shadow-xl mb-6 text-slate-800">
+                <i data-lucide="radar" class="w-12 h-12"></i>
+                <div class="absolute -bottom-2 -right-2 bg-primary-600 text-white text-xs font-bold px-2 py-1 rounded-lg shadow-glow">
+                    ONLINE CHECK
+                </div>
+            </div>
+            <h2 class="text-3xl font-display font-bold text-slate-900 mb-3">System Ready</h2>
+            <p class="text-slate-500 max-w-md mx-auto">
+                Enter a Roblox Username or ID to execute a deep scan. <br>
+                Checking: <strong>Profile, Presence, Inventory, Rare Items</strong>.
+            </p>
+            <p class="mt-4 text-xs text-slate-400 font-mono">Created by Phakaphop</p>
+        </div>
+
+        <!-- Loading State (Scanning Effect) -->
+        <div id="loadingState" class="hidden w-full max-w-5xl mx-auto space-y-6 relative overflow-hidden rounded-2xl">
+            <!-- Scan Line -->
+            <div class="absolute top-0 left-0 w-full z-10 scan-line"></div>
+            
+            <div class="glass-panel p-6 rounded-2xl flex flex-col md:flex-row gap-6 opacity-50">
+                <div class="w-32 h-32 bg-slate-200 rounded-full mx-auto md:mx-0"></div>
+                <div class="flex-1 space-y-4 py-2">
+                    <div class="h-8 bg-slate-200 rounded w-1/2 mx-auto md:mx-0"></div>
+                    <div class="h-4 bg-slate-200 rounded w-1/3 mx-auto md:mx-0"></div>
+                    <div class="grid grid-cols-3 gap-4 mt-6">
+                        <div class="h-20 bg-slate-200 rounded-xl"></div>
+                        <div class="h-20 bg-slate-200 rounded-xl"></div>
+                        <div class="h-20 bg-slate-200 rounded-xl"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center text-xs font-mono text-primary-600 font-bold tracking-widest uppercase mt-4" id="loadingText">
+                Accessing Roblox Database...
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="hidden w-full max-w-md mx-auto mt-8">
+            <div class="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-4 text-red-700 shadow-sm">
+                <i data-lucide="alert-octagon" class="w-8 h-8 shrink-0"></i>
+                <div>
+                    <h3 class="font-bold">Scan Failed</h3>
+                    <p id="errorMsg" class="text-sm">Target not found or system protected.</p>
+                    <button onclick="retryLastSearch()" class="mt-2 text-xs font-bold bg-white border border-red-200 px-3 py-1 rounded hover:bg-red-50">Retry Scan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Content -->
+        <div id="resultContainer" class="hidden w-full animate-slide-up">
+            
+            <!-- 1. Profile Header -->
+            <div class="glass-panel rounded-3xl p-6 mb-6 relative overflow-hidden bg-white">
+                <!-- Presence Indicator Badge (Top Right) -->
+                <div class="absolute top-4 right-4 z-20">
+                    <div id="presenceBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-500 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-slate-400" id="presenceDot"></span>
+                        <span id="presenceText">Offline</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center md:items-start gap-8 relative z-10">
+                    <!-- Avatar -->
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-gradient-to-tr from-slate-200 to-slate-400 rounded-full blur opacity-40 group-hover:opacity-75 transition duration-500"></div>
+                        <img id="uAvatar" src="" class="relative w-36 h-36 rounded-full border-4 border-white shadow-xl bg-white object-cover">
+                        <!-- Removed small dot, using large badge instead -->
+                    </div>
+
+                    <!-- Info -->
+                    <div class="flex-1 text-center md:text-left">
+                        <div class="flex flex-col md:flex-row items-center md:items-start justify-between">
+                            <div>
+                                <h2 class="text-3xl font-display font-bold text-slate-900 flex items-center justify-center md:justify-start gap-2">
+                                    <span id="uDisplayName">Display Name</span>
+                                    <i id="uVerified" data-lucide="badge-check" class="w-7 h-7 text-blue-500 fill-white hidden drop-shadow-sm"></i>
+                                </h2>
+                                <p class="text-slate-500 font-medium text-lg">@<span id="uUsername">username</span></p>
+                            </div>
+                            <div class="mt-4 md:mt-0 mr-0 md:mr-32"> <!-- Spacing for badge -->
+                                <a id="uLink" href="#" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-xl transition-all shadow-lg shadow-slate-900/20 active:scale-95">
+                                    View Profile <i data-lucide="external-link" class="w-4 h-4"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Stats Row -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm hover:border-primary-300 transition-all">
+                                <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Friends</p>
+                                <p id="sFriends" class="text-2xl font-display font-bold text-slate-900 mt-1">-</p>
+                            </div>
+                            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm hover:border-primary-300 transition-all">
+                                <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Followers</p>
+                                <p id="sFollowers" class="text-2xl font-display font-bold text-slate-900 mt-1">-</p>
+                            </div>
+                            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm hover:border-primary-300 transition-all">
+                                <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Following</p>
+                                <p id="sFollowing" class="text-2xl font-display font-bold text-slate-900 mt-1">-</p>
+                            </div>
+                            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm hover:border-primary-300 transition-all">
+                                <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">ID</p>
+                                <p id="uId" class="text-lg font-mono font-bold text-slate-600 mt-1 truncate">0000</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Content Layout (Left: Info, Right: Tabs) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Sidebar Info -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="glass-panel p-6 rounded-2xl bg-white">
+                        <h3 class="font-display font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <i data-lucide="terminal" class="w-5 h-5 text-slate-700"></i> System Data
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center py-2 border-b border-slate-50">
+                                <span class="text-sm text-slate-500">Joined</span>
+                                <span id="uJoinDate" class="text-sm font-medium text-slate-900">...</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-slate-50">
+                                <span class="text-sm text-slate-500">Account Age</span>
+                                <span id="uAge" class="text-sm font-medium text-slate-900">...</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-slate-50">
+                                <span class="text-sm text-slate-500">Ban Status</span>
+                                <span id="uBanned" class="text-sm font-medium">...</span>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <p class="text-xs text-slate-400 font-bold uppercase mb-2">About</p>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 max-h-40 overflow-y-auto">
+                                <p id="uDesc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content Tabs -->
+                <div class="lg:col-span-8">
+                    <div class="glass-panel p-1 rounded-xl flex gap-1 mb-6 overflow-x-auto bg-slate-100">
+                        <button onclick="switchTab('assets')" class="tab-btn active flex-1 py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 transition-all flex justify-center items-center gap-2 min-w-[120px]">
+                            <i data-lucide="shirt" class="w-4 h-4"></i> Assets
+                        </button>
+                        <button onclick="switchTab('rare')" class="tab-btn flex-1 py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 transition-all flex justify-center items-center gap-2 min-w-[120px]">
+                            <i data-lucide="scan-line" class="w-4 h-4"></i> Rare Scan
+                        </button>
+                    </div>
+
+                    <!-- Tab: Assets (Wearing) -->
+                    <div id="tab-assets" class="glass-panel p-6 rounded-2xl min-h-[300px] bg-white">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-900">Current Loadout</h3>
+                            <span class="text-xs bg-slate-100 text-slate-500 px-2 py-1 rounded-md border border-slate-200">Wearing</span>
+                        </div>
+                        <div id="gridAssets" class="grid grid-cols-3 sm:grid-cols-4 gap-4">
+                            <!-- Items go here -->
+                        </div>
+                    </div>
+
+                    <!-- Tab: Rare Items -->
+                    <div id="tab-rare" class="glass-panel p-6 rounded-2xl min-h-[300px] hidden relative overflow-hidden bg-white">
+                        <!-- Golden Glow Effect -->
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-yellow-400 opacity-5 rounded-full blur-3xl pointer-events-none"></div>
+                        
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="diamond" class="w-5 h-5 text-yellow-500"></i>
+                                Rare Inventory
+                            </h3>
+                            <div id="rareScanStatus" class="flex items-center gap-2 text-xs text-slate-400 font-mono">
+                                <i data-lucide="loader" class="w-3 h-3 animate-spin"></i> [SCANNING...]
+                            </div>
+                        </div>
+
+                        <div id="gridRare" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Rare Items go here -->
+                        </div>
+                        
+                        <div id="privateMsg" class="hidden flex flex-col items-center justify-center py-12 text-center">
+                            <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3 border border-slate-200">
+                                <i data-lucide="lock" class="w-6 h-6 text-slate-400"></i>
+                            </div>
+                            <p class="text-slate-900 font-bold">Access Denied</p>
+                            <p class="text-slate-500 text-sm">Inventory is Private.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+            <!-- Footer Credit -->
+            <div class="mt-12 text-center pb-8 opacity-60">
+                <p class="text-xs font-mono text-slate-400">System Developed by Phakaphop</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ANTI-DUMP / SECURITY SCRIPT -->
+    <script>
+        // 1. Disable Right Click
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // 2. Disable Keyboard Shortcuts (F12, Ctrl+U, Ctrl+Shift+I)
+        document.addEventListener('keydown', function(event) {
+            // F12
+            if (event.keyCode == 123) {
+                event.preventDefault();
+                return false;
+            }
+            // Ctrl+Shift+I (Inspector)
+            if (event.ctrlKey && event.shiftKey && event.keyCode == 73) {
+                event.preventDefault();
+                return false;
+            }
+            // Ctrl+Shift+J (Console)
+            if (event.ctrlKey && event.shiftKey && event.keyCode == 74) {
+                event.preventDefault();
+                return false;
+            }
+            // Ctrl+Shift+C (Element Selector)
+            if (event.ctrlKey && event.shiftKey && event.keyCode == 67) {
+                event.preventDefault();
+                return false;
+            }
+            // Ctrl+U (View Source)
+            if (event.ctrlKey && event.keyCode == 85) {
+                event.preventDefault();
+                return false;
+            }
+        });
+
+        // 3. Console Warning
+        console.clear();
+        console.log("%cSTOP!", "color: red; font-size: 50px; font-weight: bold; -webkit-text-stroke: 1px black;");
+        console.log("%cThis is a browser feature intended for developers. If someone told you to copy-paste something here to enable a feature, it is a scam.", "font-size: 20px;");
+        console.log("%cSystem Developed by Phakaphop", "font-size: 16px; color: blue;");
+
+        // 4. Soft DevTools Detection (Optional - Clears console repeatedly)
+        setInterval(function() {
+            console.clear();
+            console.log("%cSystem Protected by Phakaphop", "color: green; font-size: 20px;");
+        }, 2000);
+    </script>
+
+    <!-- Logic -->
+    <script>
+        lucide.createIcons();
+
+        // --- Configuration ---
+        const CACHE_DURATION = 1000 * 60 * 5; // 5 Minutes
+        let lastQuery = "";
+
+        // --- UI Elements ---
+        const headerSearch = document.getElementById('headerSearch');
+        const mobileSearch = document.getElementById('mobileSearch');
+        const welcomeState = document.getElementById('welcomeState');
+        const loadingState = document.getElementById('loadingState');
+        const errorState = document.getElementById('errorState');
+        const resultContainer = document.getElementById('resultContainer');
+        const errorMsg = document.getElementById('errorMsg');
+        const cacheIndicator = document.getElementById('cacheIndicator');
+        const loadingText = document.getElementById('loadingText');
+
+        // Inputs
+        [headerSearch, mobileSearch].forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') startSearch(input.value.trim());
+            });
+        });
+
+        // --- Caching System ---
+        function getCache(key) {
+            try {
+                const raw = localStorage.getItem(`roblox_checker_${key.toLowerCase()}`);
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                if (Date.now() - data.timestamp > CACHE_DURATION) {
+                    localStorage.removeItem(`roblox_checker_${key.toLowerCase()}`);
+                    return null;
+                }
+                return data.payload;
+            } catch (e) { return null; }
+        }
+
+        function setCache(key, payload) {
+            try {
+                const data = { timestamp: Date.now(), payload: payload };
+                localStorage.setItem(`roblox_checker_${key.toLowerCase()}`, JSON.stringify(data));
+                if (payload.info.name) {
+                    localStorage.setItem(`roblox_checker_${payload.info.name.toLowerCase()}`, JSON.stringify(data));
+                }
+            } catch (e) { console.warn("Cache full"); }
+        }
+
+        // --- Core Functions ---
+
+        async function startSearch(query) {
+            if (!query) return;
+            lastQuery = query;
+
+            // UI Reset
+            welcomeState.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            errorState.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            cacheIndicator.classList.add('hidden');
+            loadingText.innerText = "INITIALIZING SYSTEM...";
+            
+            // 1. Check Cache
+            const cachedData = getCache(query);
+            if (cachedData) {
+                setTimeout(() => {
+                    renderData(cachedData);
+                    cacheIndicator.classList.remove('hidden');
+                }, 300);
+                return;
+            }
+
+            loadingText.innerText = "ACCESSING ROBLOX API...";
+
+            try {
+                // 2. Resolve ID
+                let userId = query;
+                if (isNaN(query)) {
+                    userId = await resolveUsername(query);
+                }
+
+                loadingText.innerText = "SCANNING TARGET DATA...";
+
+                // 3. Parallel Fetch (Including Presence!)
+                const results = await Promise.allSettled([
+                    fetchInfo(userId),              // 0
+                    fetchCount(userId, 'friends'),  // 1
+                    fetchCount(userId, 'followers'),// 2
+                    fetchCount(userId, 'followings'),//3
+                    fetchAvatarAssets(userId),      // 4
+                    scanRareItems(userId),          // 5
+                    fetchPresence(userId)           // 6 (New Presence Check)
+                ]);
+
+                // 4. Process Results
+                const data = {
+                    info: results[0].status === 'fulfilled' ? results[0].value : { id: userId, name: 'Unknown', isBanned: false, created: new Date().toISOString() },
+                    stats: {
+                        friends: results[1].status === 'fulfilled' ? results[1].value : 0,
+                        followers: results[2].status === 'fulfilled' ? results[2].value : 0,
+                        following: results[3].status === 'fulfilled' ? results[3].value : 0,
+                    },
+                    assets: results[4].status === 'fulfilled' ? results[4].value : [],
+                    rare: results[5].status === 'fulfilled' ? results[5].value : { isPrivate: true, items: [] },
+                    presence: results[6].status === 'fulfilled' ? results[6].value : 0 // Default Offline
+                };
+
+                if (results[0].status === 'rejected') throw new Error("Target not accessible.");
+
+                // 5. Save to Cache
+                setCache(query, data);
+
+                // 6. Render
+                renderData(data);
+
+            } catch (err) {
+                console.error(err);
+                loadingState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                errorMsg.textContent = err.message || "Connection terminated by remote host.";
+            }
+        }
+
+        function retryLastSearch() {
+            if(lastQuery) startSearch(lastQuery);
+        }
+
+        function renderData(data) {
+            loadingState.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+
+            const info = data.info;
+            const stats = data.stats;
+            const presenceType = data.presence;
+
+            // Profile
+            document.getElementById('uAvatar').src = info.avatarUrl || 'https://via.placeholder.com/150';
+            document.getElementById('uDisplayName').textContent = info.displayName || info.name;
+            document.getElementById('uUsername').textContent = info.name;
+            document.getElementById('uId').textContent = info.id;
+            document.getElementById('uLink').href = `https://www.roblox.com/users/${info.id}/profile`;
+            
+            // Verified Badge
+            const vBadge = document.getElementById('uVerified');
+            if (info.hasVerifiedBadge) vBadge.classList.remove('hidden');
+            else vBadge.classList.add('hidden');
+
+            // --- Presence Logic (New) ---
+            const pBadge = document.getElementById('presenceBadge');
+            const pDot = document.getElementById('presenceDot');
+            const pText = document.getElementById('presenceText');
+
+            // 0=Offline, 1=Online, 2=InGame, 3=Studio
+            if (presenceType === 2) {
+                // In Game
+                pBadge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-50 border border-green-200 text-xs font-bold text-green-700 shadow-sm";
+                pDot.className = "w-2 h-2 rounded-full bg-green-500 animate-pulse";
+                pText.textContent = "Playing";
+            } else if (presenceType === 1) {
+                // Online
+                pBadge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-blue-700 shadow-sm";
+                pDot.className = "w-2 h-2 rounded-full bg-blue-500";
+                pText.textContent = "Online";
+            } else if (presenceType === 3) {
+                // Studio
+                pBadge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-xs font-bold text-orange-700 shadow-sm";
+                pDot.className = "w-2 h-2 rounded-full bg-orange-500";
+                pText.textContent = "In Studio";
+            } else {
+                // Offline
+                pBadge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-500 shadow-sm";
+                pDot.className = "w-2 h-2 rounded-full bg-slate-400";
+                pText.textContent = "Offline";
+            }
+
+            // Stats
+            document.getElementById('sFriends').textContent = stats.friends.toLocaleString();
+            document.getElementById('sFollowers').textContent = stats.followers.toLocaleString();
+            document.getElementById('sFollowing').textContent = stats.following.toLocaleString();
+
+            // Details
+            const d = new Date(info.created);
+            document.getElementById('uJoinDate').textContent = d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+            document.getElementById('uAge').textContent = calculateAccountAge(d);
+            document.getElementById('uBanned').innerHTML = info.isBanned 
+                ? '<span class="text-red-600 font-bold bg-red-50 px-2 py-0.5 rounded">Banned</span>' 
+                : '<span class="text-green-600 font-bold bg-green-50 px-2 py-0.5 rounded">Active</span>';
+            document.getElementById('uDesc').textContent = info.description || "-";
+
+            // Render Grids
+            renderAssetGrid(data.assets);
+            renderRareGrid(data.rare);
+            
+            // Animation
+            resultContainer.classList.remove('animate-slide-up');
+            void resultContainer.offsetWidth;
+            resultContainer.classList.add('animate-slide-up');
+        }
+
+        async function renderAssetGrid(assets) {
+            const grid = document.getElementById('gridAssets');
+            grid.innerHTML = '';
+
+            if (assets.length === 0) {
+                grid.innerHTML = '<p class="col-span-full text-center text-slate-400 py-8 text-sm">No assets found or inventory private.</p>';
+                return;
+            }
+
+            const ids = assets.map(a => a.id).join(',');
+            const thumbs = await fetchThumbnails(ids);
+
+            assets.forEach(asset => {
+                const img = thumbs[asset.id] || 'https://via.placeholder.com/150';
+                grid.innerHTML += `
+                    <div class="group relative bg-white border border-slate-100 rounded-xl p-2 hover:shadow-md transition-all">
+                        <div class="aspect-square bg-slate-50 rounded-lg flex items-center justify-center mb-2 overflow-hidden border border-slate-100">
+                            <img src="${img}" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform">
+                        </div>
+                        <p class="text-[10px] font-bold text-slate-600 truncate">${asset.name}</p>
+                        <a href="https://www.roblox.com/catalog/${asset.id}" target="_blank" class="absolute inset-0"></a>
+                    </div>
+                `;
+            });
+        }
+
+        async function renderRareGrid(rareData) {
+            const grid = document.getElementById('gridRare');
+            const msg = document.getElementById('privateMsg');
+            const status = document.getElementById('rareScanStatus');
+
+            status.classList.add('hidden');
+            grid.innerHTML = '';
+
+            if (rareData.isPrivate && rareData.items.length === 0) {
+                msg.classList.remove('hidden');
+                grid.classList.add('hidden');
+                return;
+            }
+
+            msg.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            if (rareData.items.length === 0) {
+                grid.innerHTML = '<p class="col-span-full text-center text-slate-400 py-8 text-sm">Scan complete. No "Verified/Bonafide/Plaidafied" items found.</p>';
+                return;
+            }
+
+            const ids = rareData.items.map(a => a.id).join(',');
+            const thumbs = await fetchThumbnails(ids);
+
+            rareData.items.forEach(item => {
+                const img = thumbs[item.id] || 'https://via.placeholder.com/150';
+                grid.innerHTML += `
+                    <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-yellow-200 shadow-sm relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-16 h-16 bg-gradient-to-bl from-yellow-100 to-transparent -mr-8 -mt-8 rounded-full"></div>
+                        <div class="w-14 h-14 bg-slate-50 rounded-lg shrink-0 flex items-center justify-center border border-slate-100">
+                            <img src="${img}" class="w-full h-full object-contain">
+                        </div>
+                        <div class="z-10">
+                            <h4 class="font-bold text-slate-800 text-sm line-clamp-1">${item.name}</h4>
+                            <span class="inline-block mt-1 text-[10px] font-bold text-yellow-700 bg-yellow-50 px-1.5 py-0.5 rounded border border-yellow-100">RARE FIND</span>
+                        </div>
+                        <a href="https://www.roblox.com/catalog/${item.id}" target="_blank" class="absolute inset-0"></a>
+                    </div>
+                `;
+            });
+        }
+
+        // --- FETCH SYSTEM ---
+
+        async function fetchSmart(targetUrl, method = 'GET', body = null) {
+            // Using corsproxy.io as primary because it handles headers better
+            const controller = new AbortController();
+            setTimeout(() => controller.abort(), 8000); 
+
+            try {
+                // corsproxy.io requires appending query directly
+                const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
+                
+                // Construct Options
+                const options = {
+                    method: method,
+                    signal: controller.signal,
+                    headers: {} // Often corsproxy handles simple requests without complex headers
+                };
+                
+                if (method === 'POST' && body) {
+                    options.body = JSON.stringify(body);
+                    options.headers['Content-Type'] = 'application/json';
+                    // Sometimes corsproxy needs us to not encode if we are passing body?
+                    // Actually, corsproxy.io is simple pass through.
+                    // For POST to work securely/correctly with Roblox, we often need headers.
+                    // But public APIs are lenient.
+                    
+                    // Fallback: If POST fails via proxy, we might need to skip Presence
+                    // Let's try direct construction for POST
+                }
+
+                const res = await fetch(proxyUrl, options);
+                if (!res.ok) throw new Error(`Status ${res.status}`);
+                return await res.json();
+            } catch (e) {
+                // If corsproxy fails, try AllOrigins (Only supports GET)
+                if (method === 'GET') {
+                    try {
+                        const res2 = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}&disableCache=${Date.now()}`);
+                        if (!res2.ok) throw new Error('Backup failed');
+                        const json = await res2.json();
+                        return JSON.parse(json.contents);
+                    } catch(e2) {
+                        throw new Error("Proxy failed");
+                    }
+                }
+                throw e; // Cannot fallback POST
+            }
+        }
+
+        // --- API FUNCTIONS ---
+
+        async function resolveUsername(name) {
+            const data = await fetchSmart(`https://users.roblox.com/v1/users/search?keyword=${encodeURIComponent(name)}&limit=10`);
+            const user = data.data.find(u => u.name.toLowerCase() === name.toLowerCase());
+            if (!user) throw new Error("User not found");
+            return user.id;
+        }
+
+        async function fetchInfo(id) {
+            const info = await fetchSmart(`https://users.roblox.com/v1/users/${id}`);
+            const thumbData = await fetchSmart(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${id}&size=420x420&format=Png&isCircular=false`);
+            return { ...info, avatarUrl: thumbData?.data?.[0]?.imageUrl || 'https://via.placeholder.com/150' };
+        }
+
+        async function fetchPresence(id) {
+            // Roblox Presence API requires POST
+            try {
+                // We use corsproxy.io with encoded URL
+                // API: https://presence.roblox.com/v1/presence/users
+                const target = `https://presence.roblox.com/v1/presence/users`;
+                const proxy = `https://corsproxy.io/?${target}`; // corsproxy usually supports POST if url is passed in query
+                
+                const res = await fetch(proxy, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ userIds: [id] })
+                });
+
+                if(!res.ok) return 0; // Fail silently to offline
+                const data = await res.json();
+                return data.userPresences?.[0]?.userPresenceType || 0;
+            } catch (e) {
+                console.warn("Presence check failed", e);
+                return 0; // Offline fallback
+            }
+        }
+
+        async function fetchCount(id, type) {
+            const baseUrl = 'friends.roblox.com/v1/users';
+            const endpoint = type === 'friends' ? `${id}/friends/count` : type === 'followers' ? `${id}/followers/count` : `${id}/followings/count`;
+            try {
+                const data = await fetchSmart(`https://${baseUrl}/${endpoint}`);
+                return data.count;
+            } catch { return 0; }
+        }
+
+        async function fetchAvatarAssets(id) {
+            try {
+                const data = await fetchSmart(`https://avatar.roblox.com/v1/users/${id}/avatar`);
+                return data.assets || [];
+            } catch { return []; }
+        }
+
+        async function fetchThumbnails(ids) {
+            if (!ids) return {};
+            try {
+                const data = await fetchSmart(`https://thumbnails.roblox.com/v1/assets?assetIds=${ids}&size=150x150&format=Png`);
+                const map = {};
+                data.data.forEach(t => map[t.targetId] = t.imageUrl);
+                return map;
+            } catch { return {}; }
+        }
+
+        async function scanRareItems(id) {
+            const keywords = ['Verified', 'Bonafide', 'Plaidafied'];
+            let found = [];
+            let isPrivate = false;
+
+            try {
+                const data = await fetchSmart(`https://inventory.roblox.com/v1/users/${id}/inventory/Asset/Hat?limit=50&sortOrder=Desc`);
+                if (data && data.data) {
+                    found = data.data.filter(i => keywords.some(k => i.name.includes(k)));
+                }
+            } catch { isPrivate = true; }
+
+            try {
+                const worn = await fetchAvatarAssets(id);
+                const wornRare = worn.filter(i => keywords.some(k => i.name.includes(k)));
+                wornRare.forEach(w => { if(!found.find(f=>f.id===w.id)) found.push(w); });
+                if(wornRare.length > 0) isPrivate = false; 
+            } catch {}
+
+            return { isPrivate: isPrivate && found.length === 0, items: found };
+        }
+
+        // --- Helpers ---
+        function calculateAccountAge(date) {
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays < 30) return `${diffDays} Days`;
+            if (diffDays < 365) return `${Math.floor(diffDays/30)} Months`;
+            return `${Math.floor(diffDays/365)} Years`;
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.getElementById('tab-assets').classList.add('hidden');
+            document.getElementById('tab-rare').classList.add('hidden');
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
